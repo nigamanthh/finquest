@@ -1331,49 +1331,819 @@ function clearChatHistory() {
   `;
 }
 
-// Mini Game Launcher placeholder wrappers
-function launchMiniGame(gameType) {
-  const playground = document.getElementById('minigame-playground');
-  const content = document.getElementById('minigame-content');
-  if (!playground || !content) return;
+// ==================== DYNAMIC 10-QUESTION MINI-GAMES QUIZ ENGINE ====================
 
-  playground.classList.remove('hidden');
-  
-  if (gameType === 'needs-wants') {
-    content.innerHTML = `
-      <h3 class="font-display font-extrabold text-xl text-forest mb-2">🎯 Needs vs Wants Sorting Game</h3>
-      <p class="text-xs text-sage font-bold mb-4">Sort items: School Bus Fare vs Gourmet Boba Tea!</p>
-      <div class="flex gap-4 justify-center">
-        <button onclick="rewardMiniGame(50)" class="px-6 py-3 rounded-2xl bg-mint text-forest font-black">Need: Bus Fare ✓</button>
-        <button onclick="rewardMiniGame(30)" class="px-6 py-3 rounded-2xl bg-lime text-forest font-black">Want: Boba Tea ✓</button>
+const MINI_GAME_DATA = {
+  'needs-wants': {
+    title: "🎯 MODULE 1: NEEDS VS WANTS SORTING",
+    goal: "Teach students that needs/wants are contextual, and that opportunity cost matters.",
+    badge: "Needs & Wants Master",
+    questions: [
+      {
+        id: 1,
+        question: "You have ₹1,000 left for the week. Your school requires a ₹300 calculator for an upcoming test. Your favourite creator's new merchandise costs ₹700.\n\nWhat should you prioritize?",
+        options: [
+          "A. Merchandise — it's limited edition",
+          "B. Calculator — it's required for school",
+          "C. Buy both using borrowed money",
+          "D. Wait until the last day and decide"
+        ],
+        correct: 1,
+        explanation: "A need is something necessary for an important responsibility. A want can still be valuable, but should come after essential expenses.",
+        insight: "A budget isn't about saying NO to everything. It's about making sure essential responsibilities are covered before optional treats.",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 2,
+        question: "Your phone is working perfectly, but a new model has a better camera and is ₹45,000.\n\nIs the new phone a need?",
+        options: [
+          "A. Yes, because technology keeps improving",
+          "B. Yes, if your friends have it",
+          "C. No, if your current phone meets your needs",
+          "D. Yes, because better technology is always worth buying"
+        ],
+        correct: 2,
+        explanation: "A product doesn't become a need simply because a newer version exists.",
+        insight: "Shiny new upgrades are wants. If your existing gear satisfies your functional need, save your hard-earned money for real goals.",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 3,
+        question: "You have ₹500. Your school bus pass costs ₹400. Your friends invite you for ₹100 worth of snacks.\n\nWhat is the best way to think about this?",
+        options: [
+          "A. Snacks are always a want",
+          "B. Bus pass is a need, but ₹100 snacks may be affordable",
+          "C. You should never spend money on wants",
+          "D. Spend everything because ₹500 will come again"
+        ],
+        correct: 1,
+        explanation: "Financially responsible spending doesn't mean eliminating wants. It means making sure wants fit within your available money.",
+        insight: "Smart budgeting fits reasonable wants into what's left after securing your needs. Balance is key!",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 4,
+        question: "You need a laptop for college. Laptop A costs ₹45,000 and Laptop B costs ₹70,000. Laptop B has a better gaming GPU but both can handle your coursework.\n\nWhich statement is most accurate?",
+        options: [
+          "A. Laptop B is a need because college requires a laptop",
+          "B. Laptop A is the need; the extra gaming performance is a want",
+          "C. Laptop B is always the smarter purchase",
+          "D. Laptop A is a want because laptops are expensive"
+        ],
+        correct: 1,
+        explanation: "The same purchase can contain both a need and a want.",
+        insight: "Separate the functional baseline (need) from premium upgrades (want). You can choose a want, but recognize it as one!",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 5,
+        question: "You planned to save ₹2,000 this month. Your friend convinces you to buy a ₹1,500 pair of shoes because they're \"70% off.\"\n\nWhat's the catch?",
+        options: [
+          "A. You saved 70%",
+          "B. You only lose ₹450",
+          "C. A discount doesn't make an unnecessary purchase free",
+          "D. Discounts are always bad"
+        ],
+        correct: 2,
+        explanation: "\"It's on sale\" isn't the same as \"I need it.\" Spending ₹1,500 is still spending ₹1,500.",
+        insight: "You don't save money when you buy something on sale that you didn't need—you just spend 30% less on an unplanned expense!",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 6,
+        question: "Your ₹1,000 school bag is torn and cannot carry your books safely. A ₹2,500 branded bag looks much better.\n\nWhich is the best financial decision?",
+        options: [
+          "A. Buy the ₹2,500 bag because it lasts longer",
+          "B. Buy the cheapest bag available",
+          "C. Find a bag that solves the problem within your budget",
+          "D. Don't buy anything"
+        ],
+        correct: 2,
+        explanation: "Needs don't automatically justify the most expensive option.",
+        insight: "Solve your functional need within your budget without inflating it into a luxury flex.",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 7,
+        question: "You have ₹800. You can either:\nA: Buy a ₹700 gaming accessory\nB: Spend ₹200 on a school project and save ₹600\n\nWhich concept is most relevant?",
+        options: [
+          "A. Inflation",
+          "B. Opportunity cost",
+          "C. Compound interest",
+          "D. Credit score"
+        ],
+        correct: 1,
+        explanation: "Choosing one option means giving up another. That sacrificed alternative is your opportunity cost.",
+        insight: "Opportunity cost is the hidden price of every purchase—what you gave up to buy this today.",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 8,
+        question: "You already own five pairs of comfortable shoes. You see a new pair online and think, \"I deserve this after studying.\"\n\nWhat category is the purchase most likely?",
+        options: [
+          "A. Need",
+          "B. Emergency",
+          "C. Want",
+          "D. Investment"
+        ],
+        correct: 2,
+        explanation: "Emotional justification doesn't turn a want into a need.",
+        insight: "Rewarding yourself is fine, but call it what it is: a treat (want), not a vital necessity.",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 9,
+        question: "Which statement is TRUE?",
+        options: [
+          "A. Wants are always irresponsible",
+          "B. Needs have exactly the same meaning for everyone",
+          "C. Something can be a need in one situation and a want in another",
+          "D. Expensive things are usually needs"
+        ],
+        correct: 2,
+        explanation: "Context matters. A ₹50 internet recharge may be a want for one person but essential for someone who needs internet for school.",
+        insight: "Financial decisions are personal and contextual. Understand your own situation rather than copying others.",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 10,
+        tag: "TRICKY ⚡",
+        question: "You have ₹2,000. You need ₹1,500 for your school trip next week. Your favourite restaurant offers a ₹1,500 meal for ₹750 today.\n\nWhat is the best decision?",
+        options: [
+          "A. Buy it because you're saving ₹750",
+          "B. Buy it because food is a need",
+          "C. Don't buy it because the ₹1,500 has already been committed",
+          "D. Borrow ₹750 and buy it"
+        ],
+        correct: 2,
+        explanation: "Money that is already needed for an upcoming obligation shouldn't be treated as freely available.",
+        insight: "Committed funds are not surplus cash. Protect your obligations first to avoid panic later!",
+        xp: 15,
+        discipline: 10,
+        coins: 25
+      }
+    ]
+  },
+  'spot-scam': {
+    title: "🕵️ MODULE 2: SPOT THE UPI FRAUD SCAM",
+    goal: "Teach students that UPI payments work differently from receiving money, and that urgency, fake support and QR codes can be dangerous.",
+    badge: "Cyber Fraud Defender",
+    questions: [
+      {
+        id: 1,
+        question: "Someone says:\n\"I'll send you ₹2,000. Scan this QR code to receive it.\"\n\nWhat should you do?",
+        options: [
+          "A. Scan it immediately",
+          "B. Scan it if they seem trustworthy",
+          "C. Don't scan it; receiving money doesn't require paying through a QR code",
+          "D. Send them your UPI PIN first"
+        ],
+        correct: 2,
+        explanation: "A UPI PIN is used to authorize payments, not to receive money.",
+        insight: "Golden Rule of UPI: You ONLY enter your PIN to SEND money, NEVER to receive money!",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 2,
+        question: "You receive a call:\n\"I'm from your bank. Your account will be blocked in 10 minutes unless you tell me your OTP.\"\n\nWhat should you do?",
+        options: [
+          "A. Give the OTP quickly",
+          "B. Give only the last 3 digits",
+          "C. Hang up and contact the bank through its official channel",
+          "D. Ask the caller for their employee ID and then give it"
+        ],
+        correct: 2,
+        explanation: "Never share OTPs, UPI PINs or passwords with callers.",
+        insight: "Urgency is a trick used by fraudsters to stop you from thinking clearly. No legitimate bank asks for your OTP over phone calls.",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 3,
+        question: "A QR code says:\n\"Scan to receive your ₹500 cashback.\"\n\nAfter scanning, your UPI app asks for your UPI PIN.\n\nWhat is the biggest warning sign?",
+        options: [
+          "A. Cashback is always a scam",
+          "B. QR codes never work",
+          "C. Entering your PIN authorizes a transaction",
+          "D. ₹500 is too little to matter"
+        ],
+        correct: 2,
+        explanation: "If you're being asked to enter your UPI PIN, carefully check what transaction you're authorizing.",
+        insight: "If your app asks for your PIN, money will leave your account. Never enter your PIN for cashback!",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 4,
+        question: "A seller says:\n\"Your payment failed. Send me a screenshot of your UPI screen.\"\n\nWhat should you avoid sharing?",
+        options: [
+          "A. Your name",
+          "B. Transaction ID when needed for support",
+          "C. UPI PIN, OTP or sensitive account information",
+          "D. The payment amount"
+        ],
+        correct: 2,
+        explanation: "Transaction details may be useful for legitimate support, but authentication secrets should remain private.",
+        insight: "Transaction IDs and UTR numbers are safe to share for verification, but OTPs, passwords & PINs are strictly secret.",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 5,
+        question: "You get a message:\n\"Congratulations! You've won ₹25,000. Pay ₹499 processing fee to claim it.\"\n\nWhat is the strongest warning sign?",
+        options: [
+          "A. You didn't expect to win",
+          "B. They're asking you to pay money to receive a prize",
+          "C. ₹25,000 is a large amount",
+          "D. The message contains emojis"
+        ],
+        correct: 1,
+        explanation: "Unexpected prizes that require upfront payment are a common scam pattern.",
+        insight: "Real prizes never ask for advance processing fees or 'tax payments' upfront.",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 6,
+        question: "A friend texts:\n\"URGENT! I lost my phone. Send ₹5,000 to this UPI ID.\"\n\nWhat should you do FIRST?",
+        options: [
+          "A. Send it immediately because it's your friend",
+          "B. Call/video call your friend using a known contact method",
+          "C. Ask for their UPI PIN",
+          "D. Forward the message"
+        ],
+        correct: 1,
+        explanation: "Verify unusual money requests through a trusted communication channel.",
+        insight: "Hacked social media profiles and SIM swaps are rampant. Always verify emergency fund requests directly via voice call!",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 7,
+        question: "Someone says:\n\"I'm sending you ₹1. You need to enter your UPI PIN to accept it.\"\n\nWhat should you do?",
+        options: [
+          "A. Enter the PIN",
+          "B. Ask them to send ₹10 instead",
+          "C. Decline and verify the transaction",
+          "D. Give them your OTP"
+        ],
+        correct: 2,
+        explanation: "Never enter your UPI PIN simply because someone tells you it's necessary to receive money.",
+        insight: "Scammers send ₹1 test transactions to trick victims into entering their PIN. Don't fall for it!",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 8,
+        question: "You accidentally approve a payment to a scammer. What should you do?",
+        options: [
+          "A. Ignore it because the amount is small",
+          "B. Immediately report the transaction through your bank/official fraud reporting channels (National Cyber Crime 1930)",
+          "C. Send the scammer another payment",
+          "D. Post your UPI PIN online asking for help"
+        ],
+        correct: 1,
+        explanation: "Acting quickly can improve your chances of getting help.",
+        insight: "Report UPI fraud immediately on your banking app and dial 1930 (National Cyber Crime Helpline) within the golden hour!",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 9,
+        tag: "TRICKY ⚡",
+        question: "Which is the SAFEST way to access your bank's customer support?",
+        options: [
+          "A. Number sent by an unknown WhatsApp account",
+          "B. Number displayed in a random Google comment",
+          "C. Official bank app/website or verified bank contact information",
+          "D. Number provided by someone calling you"
+        ],
+        correct: 2,
+        explanation: "Scammers often impersonate customer support. Use independently verified official channels.",
+        insight: "Fake customer care numbers indexed on Google search & social media comments are major fraud traps!",
+        xp: 15,
+        discipline: 10,
+        coins: 25
+      },
+      {
+        id: 10,
+        tag: "TRICKY ⚡",
+        question: "You scan a QR code and your UPI app shows:\n\"Pay ₹9,999 to Rahul Traders\"\n\nThe person who sent it told you:\n\"This is just to verify your account.\"\n\nWhat should you do?",
+        options: [
+          "A. Pay because they said it's verification",
+          "B. Pay and immediately change your PIN",
+          "C. Cancel because the displayed transaction doesn't match the claimed purpose",
+          "D. Ask them for an OTP"
+        ],
+        correct: 2,
+        explanation: "Always check the recipient and amount before approving a UPI transaction. Never trust instructions over what your payment app actually shows.",
+        insight: "Your screen display never lies. If it says 'Pay ₹9,999', money IS leaving your account!",
+        xp: 15,
+        discipline: 10,
+        coins: 25
+      }
+    ]
+  },
+  'budget-allocator': {
+    title: "💰 MODULE 3: BUDGET ALLOCATION CHALLENGE",
+    goal: "Teach students to balance competing financial priorities, adapt when life happens, and preserve resilience.",
+    badge: "Master Budget Allocator",
+    questions: [
+      {
+        id: 1,
+        question: "You receive ₹5,000 this month.\n\nYour planned expenses:\nNeeds: ₹2,500 | Wants: ₹1,500 | Savings: ₹1,000\n\nYou unexpectedly need ₹800 for a school project.\n\nWhat should you reconsider FIRST?",
+        options: [
+          "A. Savings",
+          "B. Essential expenses",
+          "C. Wants",
+          "D. Borrow ₹800"
+        ],
+        correct: 2,
+        explanation: "Flexible wants are usually the easiest category to reduce when an essential expense appears.",
+        insight: "When unexpected essential costs arise, trim your optional 'wants' first to protect your savings & needs!",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 2,
+        question: "You earn ₹10,000.\n\nYou spend: ₹5,000 Needs | ₹3,000 Wants | ₹2,000 Savings\n\nYour friend says: \"You saved 20%, so you're financially responsible.\"\n\nIs that necessarily true?",
+        options: [
+          "A. Yes",
+          "B. No, because saving percentage alone doesn't tell the whole story",
+          "C. Yes, because 20% is always enough",
+          "D. No, because saving is unnecessary"
+        ],
+        correct: 1,
+        explanation: "A good budget depends on income, responsibilities, goals and circumstances—not one universal percentage.",
+        insight: "Rule-of-thumb percentages are just starting guides. Personal context, debt obligations & emergency needs dictate true health.",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 3,
+        question: "You receive ₹6,000.\nYou must pay ₹3,500 for school expenses.\nYou want ₹1,500 for entertainment.\nYou also promised to save ₹1,000.\n\nYou now receive an unexpected ₹500 bonus.\nWhere is the most sensible place to put it?",
+        options: [
+          "A. Entertainment",
+          "B. Savings/emergency fund",
+          "C. Spend it immediately",
+          "D. Borrow more money"
+        ],
+        correct: 1,
+        explanation: "Putting unexpected bonuses into savings or an emergency buffer builds resilience for future surprise expenses.",
+        insight: "Windfalls and bonuses are opportunity multipliers. Allocate them to savings to accelerate your major financial goals!",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 4,
+        question: "You planned: 50% Needs / 30% Wants / 20% Savings.\n\nBut this month your necessary expenses suddenly rise to 65% due to higher utility & travel costs.\n\nWhat should you do?",
+        options: [
+          "A. Keep the 50/30/20 rule exactly",
+          "B. Borrow money to preserve the ratio",
+          "C. Temporarily reduce wants and adjust savings based on priorities",
+          "D. Stop paying needs"
+        ],
+        correct: 2,
+        explanation: "Budget percentages are guidelines, not laws. A budget should adapt to reality.",
+        insight: "Financial flexibility is a superpower. Adapt your spending categories without taking on unnecessary debt.",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 5,
+        question: "You have ₹4,000.\n\nChoices:\nA: Spend ₹3,000 today and save ₹1,000\nB: Spend ₹1,500 and save ₹2,500\n\nNext week you expect an unavoidable ₹2,000 expense.\n\nWhich choice is safer?",
+        options: [
+          "A. Choice A",
+          "B. Choice B",
+          "C. Both are equally safe",
+          "D. Borrow next week"
+        ],
+        correct: 1,
+        explanation: "Upcoming known expenses should influence today's spending decisions.",
+        insight: "Forecasting known future liabilities stops you from spending money today that you will urgently need tomorrow.",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 6,
+        question: "Your monthly income is ₹20,000.\n\nYou allocate: ₹10,000 Needs | ₹6,000 Wants | ₹4,000 Savings\n\nThen your income falls to ₹15,000.\n\nWhich category should generally be reviewed first?",
+        options: [
+          "A. Essential needs",
+          "B. Wants",
+          "C. Savings only",
+          "D. All categories must remain unchanged"
+        ],
+        correct: 1,
+        explanation: "When income falls, flexible spending is usually adjusted before essential commitments.",
+        insight: "When cash flow tightens, trim lifestyle wants first to keep basic survival and housing secure.",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 7,
+        tag: "TRICKY ⚡",
+        question: "You have ₹5,000 saved for an emergency.\nYou want to buy headphones for ₹4,500.\n\nYou tell yourself: \"I can rebuild the savings next month.\"\n\nWhat's the biggest problem?",
+        options: [
+          "A. Headphones are always bad",
+          "B. Savings should never be spent",
+          "C. You would leave yourself with almost no emergency buffer",
+          "D. ₹4,500 is too much for headphones"
+        ],
+        correct: 2,
+        explanation: "An emergency fund exists for unexpected needs. Spending nearly all of it on a want increases financial risk.",
+        insight: "Draining your safety net for a want leaves you completely vulnerable to the next real emergency.",
+        xp: 15,
+        discipline: 10,
+        coins: 25
+      },
+      {
+        id: 8,
+        question: "Your monthly allowance is ₹8,000.\nYou spend ₹3,000 on food, ₹2,000 on travel, ₹2,000 on entertainment and ₹1,000 on savings.\n\nYour friend suggests: \"Put the entire ₹1,000 into a risky investment because savings don't grow.\"\n\nWhat is the best response?",
+        options: [
+          "A. Invest everything",
+          "B. Never invest",
+          "C. Consider goals, emergency savings and risk before investing",
+          "D. Borrow money to invest more"
+        ],
+        correct: 2,
+        explanation: "Investing isn't automatically better than saving. Money needed soon or for emergencies should generally remain accessible and lower-risk.",
+        insight: "High returns come with high risk. Money needed in the short term should stay safe in liquid bank savings!",
+        xp: 10,
+        discipline: 5,
+        coins: 15
+      },
+      {
+        id: 9,
+        tag: "VERY TRICKY ⚡",
+        question: "You have ₹10,000.\n\nOption A gives you ₹10,000 today.\nOption B gives you ₹12,000 after 12 months.\n\nYou know you will need ₹8,000 next month for an important expense.\n\nWhich option is more appropriate?",
+        options: [
+          "A. Option B because ₹12,000 is more",
+          "B. Option A because the money is needed soon",
+          "C. Option B because investments always win long-term",
+          "D. Borrow ₹8,000 and choose B"
+        ],
+        correct: 1,
+        explanation: "The best financial choice depends not only on the final amount but also on when you need the money.",
+        insight: "Liquidity matters! A higher paper return is useless if your funds are locked when an urgent bill comes due.",
+        xp: 15,
+        discipline: 10,
+        coins: 25
+      },
+      {
+        id: 10,
+        tag: "BOSS QUESTION 👑",
+        question: "You receive ₹20,000.\n\nYou have:\n₹8,000 essential expenses\n₹3,000 upcoming school/college expense\n₹2,000 existing savings\n₹5,000 you want to spend on entertainment\n₹2,000 left\n\nThen your laptop suddenly needs ₹6,000 of repairs.\n\nWhat is the MOST financially responsible approach?",
+        options: [
+          "A. Spend the ₹5,000 and borrow ₹6,000 later",
+          "B. Use the ₹2,000 available, reduce/reconsider entertainment spending, and use savings only if necessary",
+          "C. Ignore the laptop repair",
+          "D. Take an EMI immediately"
+        ],
+        correct: 1,
+        explanation: "Good financial decisions prioritize essentials, preserve emergency resilience and reduce flexible spending before taking on unnecessary debt.",
+        insight: "Master Budgeting Move: Combine available cash + trimmed wants to cover emergencies without taking on high-cost debt!",
+        xp: 25,
+        discipline: 15,
+        coins: 40
+      }
+    ]
+  }
+};
+
+const activeMiniGameState = {
+  gameType: null,
+  currentQIndex: 0,
+  score: 0,
+  totalXPEarned: 0,
+  totalDisciplineEarned: 0,
+  totalCoinsEarned: 0,
+  answered: false,
+  selectedOption: null
+};
+
+function launchMiniGame(gameType) {
+  const moduleData = MINI_GAME_DATA[gameType];
+  if (!moduleData) return;
+
+  activeMiniGameState.gameType = gameType;
+  activeMiniGameState.currentQIndex = 0;
+  activeMiniGameState.score = 0;
+  activeMiniGameState.totalXPEarned = 0;
+  activeMiniGameState.totalDisciplineEarned = 0;
+  activeMiniGameState.totalCoinsEarned = 0;
+  activeMiniGameState.answered = false;
+  activeMiniGameState.selectedOption = null;
+
+  const playground = document.getElementById('minigame-playground');
+  if (playground) {
+    playground.classList.remove('hidden');
+    playground.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  renderMiniGameQuestion();
+}
+
+function renderMiniGameQuestion() {
+  const content = document.getElementById('minigame-content');
+  if (!content) return;
+
+  const moduleData = MINI_GAME_DATA[activeMiniGameState.gameType];
+  const q = moduleData.questions[activeMiniGameState.currentQIndex];
+  const totalQ = moduleData.questions.length;
+  const progressPercent = Math.round(((activeMiniGameState.currentQIndex + 1) / totalQ) * 100);
+
+  let optionsHTML = '';
+  q.options.forEach((optText, idx) => {
+    let cardStyle = "bg-white border-2 border-forest/15 hover:border-lime hover:bg-lime/5 text-forest cursor-pointer";
+    let badge = "";
+
+    if (activeMiniGameState.answered) {
+      if (idx === q.correct) {
+        cardStyle = "bg-emerald-500/10 border-2 border-emerald-600 text-emerald-950 font-black shadow-game-mint";
+        badge = `<span class="text-xs bg-emerald-600 text-white font-black px-2.5 py-0.5 rounded-full float-right">✓ Correct</span>`;
+      } else if (idx === activeMiniGameState.selectedOption) {
+        cardStyle = "bg-rose-500/10 border-2 border-rose-500 text-rose-950 font-black";
+        badge = `<span class="text-xs bg-rose-500 text-white font-black px-2.5 py-0.5 rounded-full float-right">✕ Your Pick</span>`;
+      } else {
+        cardStyle = "bg-gray-50 border-2 border-gray-200 text-gray-400 opacity-60 cursor-not-allowed";
+      }
+    }
+
+    optionsHTML += `
+      <div onclick="selectMiniGameOption(${idx})" 
+        class="p-4 rounded-2xl transition-all shadow-sm flex items-center justify-between ${cardStyle}">
+        <span class="text-sm font-extrabold leading-snug">${optText}</span>
+        ${badge}
       </div>
     `;
-  } else if (gameType === 'spot-scam') {
-    content.innerHTML = `
-      <h3 class="font-display font-extrabold text-xl text-forest mb-2">🔍 Spot the UPI Scam Challenge</h3>
-      <p class="text-xs text-sage font-bold mb-4">SMS: "Enter UPI PIN to receive ₹500 refund!"</p>
-      <div class="flex gap-4 justify-center">
-        <button onclick="rewardMiniGame(60)" class="px-6 py-3 rounded-2xl bg-forest text-lime font-black">Report Scam! (PIN is for sending only) 🛡️</button>
+  });
+
+  // Explanation & FinFox Insight Drawer
+  let feedbackDrawerHTML = '';
+  if (activeMiniGameState.answered) {
+    const isCorrect = activeMiniGameState.selectedOption === q.correct;
+    feedbackDrawerHTML = `
+      <div class="mt-6 bg-gradient-to-r from-cream to-creamDark border-2 ${isCorrect ? 'border-emerald-500' : 'border-amber-500'} rounded-3xl p-5 shadow-game-card space-y-4 animate-popIn">
+        
+        <!-- Result Banner -->
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black uppercase tracking-wider px-3.5 py-1.5 rounded-full ${isCorrect ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}">
+            ${isCorrect ? '🎉 Good thinking!' : '⚠️ Careful! Here\'s why:'}
+          </span>
+          <div class="flex items-center gap-2 text-xs font-black text-forest">
+            <span>⭐ +${isCorrect ? q.xp : 2} XP</span>
+            <span>•</span>
+            <span>🛡️ +${isCorrect ? q.discipline : 0} Discipline</span>
+            <span>•</span>
+            <span>🪙 +${isCorrect ? q.coins : 0} Coins</span>
+          </div>
+        </div>
+
+        <!-- Explanation -->
+        <div>
+          <h4 class="text-xs font-black uppercase tracking-wider text-sage mb-1">Why?</h4>
+          <p class="text-sm font-extrabold text-forest leading-relaxed">${q.explanation}</p>
+        </div>
+
+        <!-- FinFox Insight Box -->
+        <div class="bg-white border border-mint/40 rounded-2xl p-4 shadow-sm flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-lime to-mint flex items-center justify-center text-xl shrink-0 shadow-sm">
+            🦊
+          </div>
+          <div>
+            <span class="text-[10px] font-black text-sage uppercase tracking-widest block mb-0.5">🧠 FinFox Insight</span>
+            <p class="text-xs font-bold text-forest leading-relaxed italic">"${q.insight}"</p>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <div class="flex justify-end pt-1">
+          <button onclick="selectNextMiniGameQuestion()" 
+            class="py-3 px-8 rounded-2xl font-black text-forest bg-gradient-to-r from-lime to-mint shadow-game hover:scale-102 transition-all text-xs flex items-center gap-2">
+            <span>${activeMiniGameState.currentQIndex < totalQ - 1 ? 'Next Question →' : 'View Module Completion Results 🏆'}</span>
+          </button>
+        </div>
+
       </div>
     `;
+  }
+
+  content.innerHTML = `
+    <div class="space-y-5">
+      <!-- Quiz Header -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-forest/10 pb-3 gap-2">
+        <div>
+          <h3 class="font-display font-extrabold text-lg text-forest">${moduleData.title}</h3>
+          <p class="text-xs text-sage font-semibold">${moduleData.goal}</p>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-black">
+          <span class="bg-lime/30 text-forest border border-lime/60 px-3 py-1 rounded-full">
+            Score: ${activeMiniGameState.score} / ${activeMiniGameState.currentQIndex + (activeMiniGameState.answered ? 1 : 0)}
+          </span>
+          <span class="bg-forest text-lime px-3 py-1 rounded-full">
+            ⭐ +${activeMiniGameState.totalXPEarned} XP
+          </span>
+        </div>
+      </div>
+
+      <!-- Visual Progress Bar -->
+      <div class="space-y-1">
+        <div class="flex justify-between text-[11px] font-extrabold text-forest">
+          <span>Question ${activeMiniGameState.currentQIndex + 1} of ${totalQ}</span>
+          <span class="text-mint font-black">${progressPercent}% Completed</span>
+        </div>
+        <div class="h-2.5 bg-black/10 rounded-full overflow-hidden p-0.5 border border-forest/10">
+          <div class="h-full bg-gradient-to-r from-mint via-lime to-lime rounded-full transition-all duration-500" style="width: ${progressPercent}%;"></div>
+        </div>
+      </div>
+
+      <!-- Question Box -->
+      <div class="bg-cream/60 border-2 border-mint/30 rounded-3xl p-5 shadow-sm space-y-3">
+        ${q.tag ? `<span class="inline-block text-[10px] font-black uppercase tracking-wider bg-accentOrange text-white px-3 py-0.5 rounded-full animate-pulse">${q.tag}</span>` : ''}
+        <h4 class="font-display font-extrabold text-base lg:text-lg text-forest leading-snug whitespace-pre-line">
+          ${q.question}
+        </h4>
+      </div>
+
+      <!-- Options Grid -->
+      <div class="grid grid-cols-1 gap-3">
+        ${optionsHTML}
+      </div>
+
+      <!-- Feedback & Insight -->
+      ${feedbackDrawerHTML}
+    </div>
+  `;
+}
+
+function selectMiniGameOption(optionIdx) {
+  if (activeMiniGameState.answered) return;
+
+  const moduleData = MINI_GAME_DATA[activeMiniGameState.gameType];
+  const q = moduleData.questions[activeMiniGameState.currentQIndex];
+
+  activeMiniGameState.answered = true;
+  activeMiniGameState.selectedOption = optionIdx;
+
+  const isCorrect = optionIdx === q.correct;
+
+  if (isCorrect) {
+    activeMiniGameState.score++;
+    activeMiniGameState.totalXPEarned += q.xp;
+    activeMiniGameState.totalDisciplineEarned += q.discipline;
+    activeMiniGameState.totalCoinsEarned += q.coins;
+
+    gameState.player.xp += q.xp;
+    gameState.player.discipline = Math.min(100, gameState.player.discipline + q.discipline);
+    gameState.player.coins += q.coins;
+
+    // Trigger mini celebratory confetti
+    if (typeof confetti === 'function') {
+      confetti({
+        particleCount: 40,
+        spread: 70,
+        origin: { y: 0.7 }
+      });
+    }
   } else {
-    content.innerHTML = `
-      <h3 class="font-display font-extrabold text-xl text-forest mb-2">🧩 50/30/20 Budget Allocator</h3>
-      <p class="text-xs text-sage font-bold mb-4">Balance ₹20,000 monthly income into Needs (50%), Wants (30%), and SIP Savings (20%).</p>
-      <button onclick="rewardMiniGame(70)" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-lime to-mint text-forest font-black">Submit 50/30/20 Balance 🚀</button>
-    `;
+    // Attempt bonus
+    activeMiniGameState.totalXPEarned += 2;
+    gameState.player.xp += 2;
+  }
+
+  saveGameState();
+  updateVitalsUI();
+  renderMiniGameQuestion();
+}
+
+function selectNextMiniGameQuestion() {
+  const moduleData = MINI_GAME_DATA[activeMiniGameState.gameType];
+
+  if (activeMiniGameState.currentQIndex < moduleData.questions.length - 1) {
+    activeMiniGameState.currentQIndex++;
+    activeMiniGameState.answered = false;
+    activeMiniGameState.selectedOption = null;
+    renderMiniGameQuestion();
+  } else {
+    renderMiniGameSummary();
   }
 }
 
-function rewardMiniGame(coinsEarned) {
-  gameState.player.coins += coinsEarned;
-  saveGameState();
-  updateVitalsUI();
-  alert(`🏆 Challenge Mastered! Earned +${coinsEarned} Coins!`);
-  closeMiniGamePlayground();
+function renderMiniGameSummary() {
+  const content = document.getElementById('minigame-content');
+  if (!content) return;
+
+  const moduleData = MINI_GAME_DATA[activeMiniGameState.gameType];
+  const accuracy = Math.round((activeMiniGameState.score / 10) * 100);
+
+  // Confetti celebration
+  if (typeof confetti === 'function') {
+    confetti({
+      particleCount: 120,
+      spread: 90,
+      origin: { y: 0.5 }
+    });
+  }
+
+  content.innerHTML = `
+    <div class="text-center space-y-6 py-4 animate-popIn max-w-xl mx-auto">
+      
+      <!-- Trophy Badge -->
+      <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-tr from-lime to-mint p-3 shadow-2xl flex items-center justify-center animate-bob">
+        <span class="text-5xl">🏆</span>
+      </div>
+
+      <div>
+        <span class="text-xs font-black uppercase tracking-widest bg-forest text-lime px-4 py-1 rounded-full inline-block mb-2 shadow-sm">
+          ${moduleData.badge} Unlocked!
+        </span>
+        <h3 class="font-display font-extrabold text-3xl text-forest">${moduleData.title}</h3>
+        <p class="text-sm font-extrabold text-sage mt-1">Quiz Completed Successfully!</p>
+      </div>
+
+      <!-- Performance Stats Grid -->
+      <div class="bg-cream/60 border-2 border-mint/40 rounded-3xl p-6 shadow-game-card grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl p-3 border border-mint/20">
+          <span class="text-[10px] font-black text-sage uppercase block">Final Score</span>
+          <span class="text-2xl font-black text-forest">${activeMiniGameState.score} / 10</span>
+          <span class="text-[10px] font-bold text-mint block">(${accuracy}% Accuracy)</span>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-mint/20">
+          <span class="text-[10px] font-black text-sage uppercase block">Total XP</span>
+          <span class="text-2xl font-black text-lime">+${activeMiniGameState.totalXPEarned}</span>
+          <span class="text-[10px] font-bold text-forest/70 block">FinIQ Mastery</span>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-mint/20">
+          <span class="text-[10px] font-black text-sage uppercase block">Discipline</span>
+          <span class="text-2xl font-black text-forest">+${activeMiniGameState.totalDisciplineEarned}%</span>
+          <span class="text-[10px] font-bold text-forest/70 block">Habit Boost</span>
+        </div>
+      </div>
+
+      <!-- FinFox Closing Quote -->
+      <div class="bg-white border-2 border-lime rounded-3xl p-5 text-left shadow-sm flex items-start gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-forest flex items-center justify-center text-2xl shrink-0 shadow-md">
+          🦊
+        </div>
+        <div>
+          <h4 class="text-xs font-black text-forest uppercase tracking-wider mb-1">FinFox Mastery Certificate 📜</h4>
+          <p class="text-xs font-bold text-forest leading-relaxed">
+            "Outstanding work, ${gameState.player.name}! You proved that practicing financial decisions before real money is on the line builds unbeatable real-world confidence!"
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+        <button onclick="launchMiniGame('${activeMiniGameState.gameType}')" 
+          class="py-3.5 px-6 rounded-2xl font-black text-xs text-forest bg-creamDark hover:bg-cream border-2 border-forest/10 shadow-sm transition-all">
+          Replay Module 🔄
+        </button>
+        <button onclick="closeMiniGamePlayground()" 
+          class="py-3.5 px-8 rounded-2xl font-black text-xs text-forest bg-gradient-to-r from-lime to-mint shadow-game hover:scale-102 transition-all">
+          Return to Games Studio 🚀
+        </button>
+      </div>
+
+    </div>
+  `;
 }
 
 function closeMiniGamePlayground() {
   const playground = document.getElementById('minigame-playground');
   if (playground) playground.classList.add('hidden');
 }
+
