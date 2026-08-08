@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinQuest — Gamified Financial Life Simulator for Indian Teens</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap"
+    rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Canvas Confetti for rewards -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Nunito', 'sans-serif']
+          },
+          colors: {
+            forest: '#073835',
+            forestDark: '#042220',
+            sage: '#1B5E55',
+            mint: '#66D47E',
+            lime: '#C6E772',
+            highlight: '#FAFFA3',
+            gold: '#F5C842',
+            cream: '#FDFCF0',
+            creamDark: '#F4F2E3',
+            cardBg: '#FFFFFF',
+            accentOrange: '#FF7D54',
+            cutePink: '#FF8A8A'
+          },
+          boxShadow: {
+            'game': '0 8px 0 0 rgba(7, 56, 53, 0.2)',
+            'game-sm': '0 4px 0 0 rgba(7, 56, 53, 0.15)',
+            'game-lime': '0 6px 0 0 #9EC63B',
+            'game-mint': '0 6px 0 0 #46B55E',
+            'game-card': '0 12px 30px -5px rgba(7, 56, 53, 0.08), 0 4px 12px rgba(0, 0, 0, 0.03)',
+            'glow-lime': '0 0 25px rgba(198, 231, 114, 0.6)',
+          },
+          animation: {
+            bob: 'bob 3s ease-in-out infinite',
+            pulseGlow: 'pulseGlow 2s ease-in-out infinite',
+            popIn: 'popIn 0.4s cubic-bezier(.34,1.56,.64,1) forwards',
+            wiggle: 'wiggle 2s ease-in-out infinite',
+          },
+          keyframes: {
+            bob: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-10px)' } },
+            wiggle: { '0%,100%': { transform: 'rotate(0deg)' }, '25%': { transform: 'rotate(-4deg)' }, '75%': { transform: 'rotate(4deg)' } },
+            pulseGlow: { '0%,100%': { boxShadow: '0 0 0 0 rgba(198, 231, 114, 0.5)' }, '50%': { boxShadow: '0 0 0 16px rgba(198, 231, 114, 0)' } },
+            popIn: { '0%': { opacity: '0', transform: 'scale(0.8)' }, '100%': { opacity: '1', transform: 'scale(1)' } }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body
+  class="font-sans bg-forestDark text-forest select-none antialiased min-h-screen flex items-center justify-center p-2 lg:p-4">
+
+  <!-- TOP GLOBAL TOOLBAR -->
+  <div class="fixed top-2 right-4 z-50 flex items-center gap-2">
+    <button onclick="restartOnboarding()" 
+      class="px-3.5 py-1.5 rounded-full bg-forest/80 hover:bg-forest text-lime text-xs font-black shadow-lg border border-lime/30 flex items-center gap-1.5 transition-all active:scale-95">
+      <span>🔄 Restart / New Game</span>
+    </button>
+  </div>
+
+  <!-- MAIN LAPTOP LANDSCAPE APP CONTAINER -->
+  <div id="app-container"
+    class="w-full max-w-[1536px] h-[94vh] min-h-[720px] max-h-[960px] bg-cream rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-[280px_1fr] border-4 border-forest/20 relative">
+
+    <!-- ==================== LEFT NAVIGATION & PLAYER METRICS SIDEBAR ==================== -->
+    <aside class="bg-forest text-white flex flex-col border-r border-white/10 relative z-20 overflow-y-auto custom-scrollbar">
+
+      <!-- Brand & Header -->
+      <div class="p-4 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div
+            class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-lime to-mint p-1 shadow-game-sm overflow-hidden flex items-center justify-center animate-wiggle shrink-0">
+            <!-- PURE SVG FOX ICON -->
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <path d="M 70 70 Q 90 60 80 40 Q 65 50 60 65 Z" fill="#FF7D54" />
+              <ellipse cx="50" cy="70" rx="22" ry="20" fill="#FF7D54" />
+              <ellipse cx="50" cy="71" rx="14" ry="12" fill="#FFFFFF" />
+              <polygon points="25,35 75,35 50,70" fill="#FF7D54" />
+              <polygon points="28,15 38,35 22,35" fill="#FF7D54" />
+              <polygon points="72,15 62,35 78,35" fill="#FF7D54" />
+              <polygon points="30,37 70,37 50,62" fill="#FFFFFF" />
+              <circle cx="40" cy="42" r="3.5" fill="#073835" />
+              <circle cx="60" cy="42" r="3.5" fill="#073835" />
+              <polygon points="47,54 53,54 50,58" fill="#073835" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-display font-extrabold text-lg tracking-tight text-white flex items-center gap-1">
+              FinQuest
+              <span class="text-[9px] bg-lime text-forest font-black px-1.5 py-0.5 rounded-full uppercase">🇮🇳</span>
+            </h1>
+            <p id="player-profile-subtitle" class="text-mint text-[11px] font-semibold">Aarav • Grade 8</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player Top Bar Stats (Streak, Coins, Total XP) -->
+      <div class="p-3 bg-forestDark/40 border-b border-white/10 grid grid-cols-3 gap-1.5">
+        <div class="bg-white/10 backdrop-blur-md rounded-xl p-2 text-center border border-white/10">
+          <span class="text-[9px] text-mint font-bold uppercase block">Streak</span>
+          <span class="font-black text-sm text-yellow-300 flex items-center justify-center gap-0.5">
+            🔥 <span id="stat-streak">12</span>
+          </span>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md rounded-xl p-2 text-center border border-white/10">
+          <span class="text-[9px] text-mint font-bold uppercase block">Coins</span>
+          <span class="font-black text-sm text-yellow-400 flex items-center justify-center gap-0.5">
+            🪙 <span id="stat-coins">2,840</span>
+          </span>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md rounded-xl p-2 text-center border border-white/10">
+          <span class="text-[9px] text-mint font-bold uppercase block">Total XP</span>
+          <span class="font-black text-sm text-lime flex items-center justify-center gap-0.5">
+            ⭐ <span id="stat-xp">680</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- SIMPLIFIED PLAYER HUD (CORE METRICS ONLY) -->
+      <div class="px-4 py-3 border-b border-white/10 bg-white/5 space-y-2.5">
+        <div class="flex items-center justify-between text-xs font-bold text-mint">
+          <span class="flex items-center gap-1"><i data-lucide="activity" class="w-3.5 h-3.5"></i> Vitals HUD</span>
+          <span id="current-age-badge" class="text-[10px] bg-white/15 px-2 py-0.5 rounded-full text-white font-bold">Age 14 • Grade 8</span>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <!-- 💰 Money (Savings) -->
+          <div>
+            <div class="flex justify-between text-white/90 font-bold text-[11px] mb-1">
+              <span>💰 Money (UPI Bank)</span>
+              <span id="metric-savings" class="text-lime font-black">₹4,500</span>
+            </div>
+            <div class="h-2 bg-black/40 rounded-full overflow-hidden p-0.5 border border-white/10">
+              <div id="bar-savings" class="h-full bg-gradient-to-r from-mint to-lime rounded-full transition-all duration-700" style="width: 55%;"></div>
+            </div>
+          </div>
+
+          <!-- 😊 Happiness & 🧠 FinIQ -->
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <div class="bg-white/5 rounded-xl p-2 border border-white/5">
+              <div class="flex justify-between text-[10px] text-white/70 font-bold mb-1">
+                <span>😊 Joy</span>
+                <span id="metric-happiness" class="text-yellow-300 font-extrabold">88%</span>
+              </div>
+              <div class="h-1.5 bg-black/40 rounded-full overflow-hidden">
+                <div id="bar-happiness" class="h-full bg-yellow-400 rounded-full transition-all duration-700" style="width: 88%;"></div>
+              </div>
+            </div>
+
+            <div class="bg-white/5 rounded-xl p-2 border border-white/5">
+              <div class="flex justify-between text-[10px] text-white/70 font-bold mb-1">
+                <span>🧠 FinIQ</span>
+                <span id="metric-iq" class="text-mint font-extrabold">72</span>
+              </div>
+              <div class="h-1.5 bg-black/40 rounded-full overflow-hidden">
+                <div id="bar-iq" class="h-full bg-mint rounded-full transition-all duration-700" style="width: 72%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DYNAMIC PROGRESSIVE METRICS (UNLOCKED AS PLAYER GROWS) -->
+          <div id="progressive-vitals-container" class="space-y-1.5 pt-1">
+            <!-- Rendered by app.js based on life stage index -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Life Stages Navigator -->
+      <div class="p-3 border-b border-white/10">
+        <span class="text-[10px] text-mint/80 font-bold uppercase tracking-wider block px-2 mb-1.5">Life Journey Stages</span>
+        <div id="stage-nav-list" class="space-y-1 max-h-[160px] overflow-y-auto pr-1 custom-scrollbar">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+
+      <!-- Energy & Action Controls -->
+      <div class="p-3 mt-auto border-t border-white/10 bg-forestDark/60 space-y-2.5">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="text-white flex items-center gap-1.5">⚡ Energy Tank</span>
+          <span id="energy-counter" class="text-lime font-black">5 / 5</span>
+        </div>
+        <div class="flex gap-1" id="energy-bolts">
+          <div class="h-2.5 flex-1 bg-lime rounded-full shadow-glow-lime"></div>
+          <div class="h-2.5 flex-1 bg-lime rounded-full shadow-glow-lime"></div>
+          <div class="h-2.5 flex-1 bg-lime rounded-full shadow-glow-lime"></div>
+          <div class="h-2.5 flex-1 bg-lime rounded-full shadow-glow-lime"></div>
+          <div class="h-2.5 flex-1 bg-lime rounded-full shadow-glow-lime"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <!-- Ask FinFox Button -->
+          <button onclick="openFinFoxModal()"
+            class="py-2 px-2.5 rounded-xl font-bold text-[11px] text-forest bg-gradient-to-r from-lime to-mint hover:scale-102 transition-all flex items-center justify-center gap-1 shadow-game-sm">
+            <span>🦊 Ask FinFox</span>
+          </button>
+
+          <!-- Trigger Boss Event Button -->
+          <button onclick="triggerEmergencyAI()"
+            class="py-2 px-2.5 rounded-xl font-bold text-[11px] text-white bg-gradient-to-r from-red-600 to-accentOrange hover:opacity-95 transition-all flex items-center justify-center gap-1 shadow-game-sm">
+            <span>🚨 Boss Event</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+
+    <!-- ==================== CENTER MAIN GAMING STUDIO ==================== -->
+    <main class="relative bg-cream flex flex-col h-full overflow-hidden">
+
+      <!-- Top Studio Toolbar Navigation -->
+      <header
+        class="bg-white/80 backdrop-blur-md border-b border-forest/10 px-6 py-3.5 flex items-center justify-between shrink-0">
+        <!-- View Tabs -->
+        <div class="flex items-center gap-2 bg-creamDark p-1.5 rounded-2xl border border-forest/10">
+          <button id="tab-timeline" onclick="switchView('timeline')"
+            class="px-4 py-2 rounded-xl text-xs font-black transition-all bg-white text-forest shadow-sm flex items-center gap-2">
+            <i data-lucide="map" class="w-4 h-4"></i> Life Map
+          </button>
+          <button id="tab-minigames" onclick="switchView('minigames')"
+            class="px-4 py-2 rounded-xl text-xs font-black transition-all text-forest/70 hover:text-forest flex items-center gap-2">
+            <i data-lucide="gamepad-2" class="w-4 h-4"></i> Mini-Games
+          </button>
+          <button id="tab-skilltree" onclick="switchView('skilltree')"
+            class="px-4 py-2 rounded-xl text-xs font-black transition-all text-forest/70 hover:text-forest flex items-center gap-2">
+            <i data-lucide="git-branch" class="w-4 h-4"></i> Skill Tree
+          </button>
+        </div>
+
+        <!-- Mascot Status Header -->
+        <div class="flex items-center gap-3">
+          <div class="bg-lime/20 border border-lime/50 px-3.5 py-1.5 rounded-2xl flex items-center gap-2">
+            <span class="text-base animate-bounce">🦊✨</span>
+            <span id="mascot-mood-text" class="text-xs font-extrabold text-forest">FinFox: "Namaste! Ready to make smart
+              financial decisions?"</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 0: ONBOARDING & SETUP SCREEN (Starts Game From Scratch) -->
+      <div id="view-onboarding" class="flex-1 flex flex-col items-center justify-center p-6 bg-gradient-to-b from-forest to-forestDark text-white overflow-y-auto custom-scrollbar z-30">
+        <div class="max-w-lg w-full bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-8 shadow-2xl space-y-6 animate-popIn">
+          
+          <!-- Header Mascot & Title -->
+          <div class="text-center space-y-2">
+            <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-lime to-mint p-2 shadow-lg animate-bob flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M 70 70 Q 90 60 80 40 Q 65 50 60 65 Z" fill="#FF7D54" />
+                <ellipse cx="50" cy="70" rx="22" ry="20" fill="#FF7D54" />
+                <ellipse cx="50" cy="71" rx="14" ry="12" fill="#FFFFFF" />
+                <polygon points="25,35 75,35 50,70" fill="#FF7D54" />
+                <polygon points="28,15 38,35 22,35" fill="#FF7D54" />
+                <polygon points="72,15 62,35 78,35" fill="#FF7D54" />
+                <polygon points="30,37 70,37 50,62" fill="#FFFFFF" />
+                <circle cx="40" cy="42" r="3.5" fill="#073835" />
+                <circle cx="60" cy="42" r="3.5" fill="#073835" />
+                <polygon points="47,54 53,54 50,58" fill="#073835" />
+              </svg>
+            </div>
+            <h2 class="font-display font-extrabold text-3xl text-white tracking-tight">Welcome to FinQuest 🇮🇳</h2>
+            <p class="text-sm text-mint font-semibold">Your Gamified Financial Life Journey Starts Here!</p>
+          </div>
+
+          <!-- Onboarding Details Form -->
+          <form onsubmit="submitOnboardingForm(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-black uppercase tracking-wider text-lime mb-1.5">What is your Name?</label>
+              <input id="onboard-name" type="text" required placeholder="E.g. Aarav, Ananya, Rohan" value="Aarav"
+                class="w-full px-4 py-3 rounded-2xl bg-white/10 border-2 border-white/20 focus:border-lime focus:outline-none text-sm font-bold text-white placeholder:text-white/40" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-black uppercase tracking-wider text-lime mb-1.5">Select Starting Class / Life Stage</label>
+              <select id="onboard-stage" 
+                class="w-full px-4 py-3 rounded-2xl bg-forestDark text-white border-2 border-white/20 focus:border-lime focus:outline-none text-sm font-bold">
+                <option value="0">Grade 8 (Age 13-14) — Pocket Money & Needs vs Wants</option>
+                <option value="1">Grade 9 (Age 14-15) — UPI Safety & Cyber Scams</option>
+                <option value="2">Grade 10 (Age 15-16) — Allowance & Impulse Control</option>
+                <option value="3">Grade 11 (Age 16-17) — Exam Fees & Opportunity Cost</option>
+                <option value="4">Grade 12 (Age 17-18) — Emergency Buffer</option>
+                <option value="5">College (Age 18-21) — Hostel Budgeting & Credit Cards</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-black uppercase tracking-wider text-lime mb-1.5">Primary Financial Goal</label>
+              <select id="onboard-goal" 
+                class="w-full px-4 py-3 rounded-2xl bg-forestDark text-white border-2 border-white/20 focus:border-lime focus:outline-none text-sm font-bold">
+                <option value="savings">🎯 Save for Sports Bicycle / Laptop Buffer</option>
+                <option value="cibil">💳 Build 750+ CIBIL Score & Smart Credit</option>
+                <option value="upi">🔒 Master UPI Fraud Prevention & Cyber Safety</option>
+                <option value="sip">📈 Master Mutual Fund SIPs & Long-Term Wealth</option>
+              </select>
+            </div>
+
+            <button type="submit" 
+              class="w-full py-4 rounded-2xl font-black text-forest text-base bg-gradient-to-r from-lime to-mint hover:scale-102 active:scale-98 transition-all shadow-game flex items-center justify-center gap-2">
+              <span>Start Journey From Scratch 🚀</span>
+            </button>
+          </form>
+
+        </div>
+      </div>
+
+      <!-- VIEW 1: TIMELINE / LIFE MAP DASHBOARD VIEW (MATCHING MOCKUP IMAGE) -->
+      <div id="view-timeline" class="hidden flex-1 flex flex-col bg-cream overflow-y-auto custom-scrollbar">
+        
+        <!-- Header Banner matching reference mockup image -->
+        <div class="bg-forest text-white px-6 py-4 flex items-center justify-between border-b border-white/10 shrink-0 sticky top-0 z-20 shadow-md">
+          <div>
+            <h2 class="font-display font-extrabold text-2xl text-white tracking-tight flex items-center gap-2">
+              Life Timeline
+            </h2>
+            <p class="text-xs text-mint font-semibold">Your financial journey unfolds</p>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <!-- Streak Badge -->
+            <div class="bg-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-2xl border border-white/10 flex items-center gap-1.5 font-black text-xs text-yellow-300">
+              🔥 <span id="map-header-streak">12</span>
+            </div>
+            <!-- Coins Badge -->
+            <div class="bg-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-2xl border border-white/10 flex items-center gap-1.5 font-black text-xs text-yellow-400">
+              🪙 <span id="map-header-coins">2,840</span>
+            </div>
+            <!-- Stages Progress Pill -->
+            <div class="bg-white/10 backdrop-blur-md px-4 py-1.5 rounded-2xl border border-white/10 flex items-center gap-2">
+              <div class="w-16 h-2 bg-black/40 rounded-full overflow-hidden p-0.5 border border-white/10">
+                <div id="map-header-progress-bar" class="h-full bg-lime rounded-full transition-all duration-500" style="width: 33%;"></div>
+              </div>
+              <span id="map-header-stages-text" class="text-xs text-mint font-extrabold">3/9 stages</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Winding Road Canvas Map Container -->
+        <div class="map-canvas-container flex-1 p-6 relative" id="life-map-container">
+          <!-- Dynamically populated SVG winding road path & nodes by app.js -->
+        </div>
+
+      </div>
+
+
+
+      <!-- VIEW 2: PACED LESSON & DECISION SIMULATION VIEW -->
+      <div id="view-lesson" class="hidden flex-1 flex flex-col bg-cream overflow-hidden">
+        <!-- Lesson Header Bar -->
+        <div class="bg-forest text-white px-8 py-4 flex items-center justify-between border-b border-white/10 shrink-0">
+          <div class="flex items-center gap-4">
+            <div id="lesson-header-icon"
+              class="w-12 h-12 rounded-2xl bg-gradient-to-br from-lime to-mint flex items-center justify-center text-2xl shadow-game-sm text-forest font-bold">
+              📚
+            </div>
+            <div>
+              <h2 class="font-display font-extrabold text-xl text-white" id="lesson-title">Lesson Title</h2>
+              <p class="text-mint text-xs font-semibold" id="lesson-subtitle">Concept Exploration</p>
+            </div>
+          </div>
+
+          <!-- Step Stepper Dots & Close -->
+          <div class="flex items-center gap-6">
+            <div class="flex items-center gap-2" id="lesson-stepper-dots">
+              <!-- Dots rendered by JS -->
+            </div>
+            <button onclick="exitLesson()"
+              class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold transition-all">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Split Screen: Left Original Vector SVG Fox | Right Dynamic Step Content -->
+        <div class="flex-1 grid grid-cols-[310px_1fr] overflow-hidden">
+
+          <!-- Left Mascot Column: ORIGINAL PURE CODE SVG FOX MASCOT (NO IMG TAG) -->
+          <div class="bg-white/70 border-r border-forest/10 p-5 flex flex-col justify-between items-center text-center">
+            <div class="w-full flex flex-col items-center">
+
+              <!-- Original Cute Code Vector SVG Fox Mascot Avatar -->
+              <div id="lesson-fox-avatar" class="w-48 h-48 my-2 animate-bob relative flex items-center justify-center">
+                <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl">
+                  <!-- Tail -->
+                  <path d="M 140 140 Q 180 120 160 80 Q 140 100 130 130 Z" fill="#FF7D54" />
+                  <path d="M 160 80 Q 170 70 160 60 Q 140 80 150 90 Z" fill="#FFFFFF" />
+                  <!-- Body -->
+                  <ellipse cx="100" cy="140" rx="45" ry="40" fill="#FF7D54" />
+                  <ellipse cx="100" cy="142" rx="28" ry="26" fill="#FFFFFF" />
+                  <!-- Head -->
+                  <polygon points="50,70 150,70 100,140" fill="#FF7D54" />
+                  <!-- Inner Ears -->
+                  <polygon points="55,30 75,70 45,70" fill="#FF7D54" />
+                  <polygon points="60,40 72,68 50,68" fill="#FFD5C6" />
+                  <polygon points="145,30 125,70 155,70" fill="#FF7D54" />
+                  <polygon points="140,40 128,68 150,68" fill="#FFD5C6" />
+                  <!-- Cheeks / White Face -->
+                  <polygon points="60,75 140,75 100,125" fill="#FFFFFF" />
+                  <!-- Eyes -->
+                  <circle cx="80" cy="85" r="7.5" fill="#073835" />
+                  <circle cx="82" cy="83" r="2.8" fill="#FFFFFF" />
+                  <circle cx="120" cy="85" r="7.5" fill="#073835" />
+                  <circle cx="122" cy="83" r="2.8" fill="#FFFFFF" />
+                  <!-- Nose & Smile -->
+                  <polygon points="94,110 106,110 100,117" fill="#073835" />
+                  <path d="M 94 119 Q 100 124 106 119" stroke="#073835" stroke-width="2" fill="none"
+                    stroke-linecap="round" />
+                </svg>
+              </div>
+
+              <!-- Mascot Name & Role Badge -->
+              <span id="mascot-role-tag"
+                class="inline-block text-[11px] font-black uppercase tracking-wider bg-forest text-lime px-4 py-1.5 rounded-full mb-2 shadow-game-sm border border-lime/30">
+                FinFox • Official SVG Mascot 🦊✨
+              </span>
+            </div>
+
+            <!-- Speech Bubble -->
+            <div id="fox-dialogue-bubble"
+              class="bg-white border-2 border-mint/40 rounded-2xl p-4 text-xs font-extrabold text-forest shadow-game-sm relative w-full text-left leading-relaxed">
+              <div
+                class="absolute -left-2 top-6 w-0 h-0 border-t-8 border-t-transparent border-r-8 border-r-white border-b-8 border-b-transparent">
+              </div>
+              <p id="fox-dialogue-text">"Let's evaluate this scenario carefully! Think about the long-term trade-offs."
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Step Panel Container -->
+          <div class="p-8 overflow-y-auto custom-scrollbar flex flex-col justify-between">
+
+            <!-- STEP 1: STORY INTRODUCTION & VISUAL NOVEL SCENE -->
+            <div id="step-panel-0" class="step-panel space-y-6">
+              <div class="flex items-center justify-between">
+                <div class="inline-flex items-center gap-2 bg-sage/10 px-3.5 py-1.5 rounded-full text-sage text-xs font-black uppercase tracking-wider">
+                  <i data-lucide="book-open" class="w-4 h-4"></i> Scene 1 of 4 • Visual Novel Story
+                </div>
+                <span id="lesson-day-badge" class="text-xs font-black text-forest bg-lime px-3 py-1 rounded-full shadow-sm">
+                  📅 DAY 1 — Friday, 4:30 PM
+                </span>
+              </div>
+
+              <!-- Scene Visual Card -->
+              <div class="bg-white border-2 border-mint/30 rounded-3xl p-6 shadow-game-card space-y-4">
+                <!-- Scene Graphic Container -->
+                <div id="scene-visual-graphic" class="w-full h-40 rounded-2xl bg-gradient-to-r from-forestDark to-forest p-4 flex items-center justify-center text-4xl shadow-inner relative overflow-hidden">
+                  <span class="animate-bob">🧋 🫓 👥</span>
+                </div>
+
+                <div>
+                  <h3 id="step-intro-heading" class="font-display font-extrabold text-2xl text-forest mb-2">
+                    Scenario Overview
+                  </h3>
+                  <p id="step-intro-body" class="text-base text-forest/90 font-semibold leading-relaxed">
+                    Loading scenario...
+                  </p>
+                </div>
+              </div>
+
+              <div class="pt-2 flex justify-end">
+                <button onclick="nextLessonStep()"
+                  class="py-3.5 px-8 rounded-2xl font-black text-forest bg-gradient-to-r from-lime to-mint shadow-game hover:scale-102 transition-all flex items-center gap-2 text-sm">
+                  <span>Make Your Choice →</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 2: NEUTRAL REALISTIC DECISIONS (NO SPOILER LABELS) -->
+            <div id="step-panel-1" class="step-panel hidden space-y-6">
+              <div class="inline-flex items-center gap-2 bg-sage/10 px-3 py-1.5 rounded-full text-sage text-xs font-black uppercase tracking-wider">
+                <i data-lucide="help-circle" class="w-4 h-4"></i> Step 2 of 4 • Realistic Decision
+              </div>
+
+              <div>
+                <h3 class="font-display font-extrabold text-2xl text-forest mb-1" id="decision-question-title">
+                  What will you do?
+                </h3>
+                <p class="text-xs text-sage font-bold">Choose naturally. Every choice has realistic trade-offs and persistent life consequences!</p>
+              </div>
+
+              <!-- Options Grid with Neutral Cards -->
+              <div id="choice-cards-container" class="grid grid-cols-1 gap-3.5">
+                <!-- Choice cards rendered dynamically by JS -->
+              </div>
+            </div>
+
+            <!-- STEP 3: CONSEQUENCE & METRICS IMPACT + WHAT IF TIMELINE -->
+            <div id="step-panel-2" class="step-panel hidden space-y-5">
+              <div class="flex items-center justify-between">
+                <div class="inline-flex items-center gap-2 bg-sage/10 px-3 py-1.5 rounded-full text-sage text-xs font-black uppercase tracking-wider">
+                  <i data-lucide="zap" class="w-4 h-4"></i> Step 3 of 4 • Consequences & Memory
+                </div>
+
+                <!-- What If Toggle Button -->
+                <button onclick="toggleWhatIfDrawer()" class="px-3.5 py-1.5 rounded-xl bg-forest text-lime text-xs font-black border border-lime/40 hover:scale-105 transition-all flex items-center gap-1.5">
+                  <span>🔮 WHAT IF? Timeline</span>
+                </button>
+              </div>
+
+              <div class="bg-white border-2 border-mint/40 rounded-3xl p-5 shadow-game-card space-y-4">
+                <div>
+                  <h3 class="font-display font-extrabold text-xl text-forest mb-1">Outcome of Your Choice</h3>
+                  <p id="consequence-narrative" class="text-sm text-forest font-semibold leading-relaxed">
+                    Narrative output...
+                  </p>
+                </div>
+
+                <h4 class="text-[11px] font-black uppercase tracking-widest text-sage">Vitals & Cash Outflow Shift</h4>
+                <div id="consequence-vitals-grid" class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+                  <!-- Impact cards rendered by JS -->
+                </div>
+
+                <!-- WHAT IF ALTERNATIVE TIMELINE CARD (TOGGLEABLE) -->
+                <div id="whatif-timeline-card" class="hidden bg-gradient-to-r from-forestDark to-forest text-white rounded-2xl p-4 border border-lime/30 space-y-2 animate-popIn">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-black text-lime flex items-center gap-1">🔮 What If You Had Chosen Differently?</span>
+                    <span class="text-[10px] bg-lime/20 text-lime font-bold px-2 py-0.5 rounded-full">Alternative Timeline</span>
+                  </div>
+                  <p id="whatif-description" class="text-xs text-mint/90 font-semibold leading-relaxed">
+                    Calculating alternative scenario...
+                  </p>
+                </div>
+              </div>
+
+              <div class="pt-2 flex justify-end">
+                <button onclick="nextLessonStep()"
+                  class="py-3.5 px-8 rounded-2xl font-black text-forest bg-gradient-to-r from-lime to-mint shadow-game hover:scale-102 transition-all flex items-center gap-2 text-sm">
+                  <span>Understand Concept & Mastery</span>
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 4: EXPERIENTIAL LESSON EXPLANATION & REWARD -->
+            <div id="step-panel-3" class="step-panel hidden space-y-6">
+              <div
+                class="inline-flex items-center gap-2 bg-lime/30 px-3 py-1.5 rounded-full text-forest text-xs font-black uppercase tracking-wider border border-lime">
+                <i data-lucide="award" class="w-4 h-4"></i> Step 4 of 4 • Concept Mastered
+              </div>
+
+              <div
+                class="bg-gradient-to-br from-forest to-sage text-white rounded-3xl p-6 shadow-game-card relative overflow-hidden">
+                <span id="concept-unlocked-badge"
+                  class="inline-block text-[11px] font-black uppercase tracking-widest bg-lime text-forest px-3 py-1 rounded-full mb-3">
+                  Concept Unlocked: Opportunity Cost
+                </span>
+                <h3 id="concept-title" class="font-display font-extrabold text-2xl text-white mb-2">
+                  What Did We Learn?
+                </h3>
+                <p id="concept-explanation-body" class="text-sm text-mint/95 font-semibold leading-relaxed mb-4">
+                  Explanation body...
+                </p>
+
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15">
+                  <span class="text-xs font-black text-lime uppercase tracking-wider block mb-1">💡 FinFox Pro
+                    Tip</span>
+                  <p id="concept-pro-tip" class="text-xs text-white/90 font-semibold leading-relaxed">
+                    Pro tip...
+                  </p>
+                </div>
+              </div>
+
+              <!-- Rewards Card -->
+              <div
+                class="bg-white border-2 border-mint/30 rounded-2xl p-4 flex items-center justify-around text-center">
+                <div>
+                  <span class="text-2xl block mb-1">⭐</span>
+                  <span id="reward-earned-xp" class="font-black text-forest text-lg">+50 XP</span>
+                </div>
+                <div class="w-px h-8 bg-forest/10"></div>
+                <div>
+                  <span class="text-2xl block mb-1">🪙</span>
+                  <span id="reward-earned-coins" class="font-black text-forest text-lg">+100 Coins</span>
+                </div>
+                <div class="w-px h-8 bg-forest/10"></div>
+                <div>
+                  <span class="text-2xl block mb-1">🎓</span>
+                  <span id="reward-earned-badge" class="font-black text-forest text-xs">Budget Master</span>
+                </div>
+              </div>
+
+              <div class="pt-2 flex justify-end">
+                <button onclick="finishLessonAndReturn()"
+                  class="py-4 px-10 rounded-2xl font-black text-white bg-gradient-to-r from-forest to-sage shadow-game hover:scale-102 transition-all text-sm flex items-center gap-2">
+                  <span>Complete Lesson & Progress 🚀</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+
+      <!-- VIEW 3: DYNAMIC AI EMERGENCY EVENT & JUSTIFICATION EVALUATOR -->
+      <div id="view-emergency" class="hidden flex-1 flex flex-col bg-cream p-6 overflow-y-auto custom-scrollbar">
+        <div class="max-w-3xl mx-auto w-full space-y-6">
+
+          <!-- Alert Header Banner -->
+          <div
+            class="bg-gradient-to-r from-red-600 to-accentOrange text-white rounded-3xl p-6 shadow-game-card relative overflow-hidden animate-pulseGlow">
+            <div class="flex items-center gap-3 mb-2">
+              <span
+                class="bg-white text-red-600 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider animate-bounce">
+                🚨 DYNAMIC AI EMERGENCY
+              </span>
+              <span class="text-white/80 text-xs font-bold">Unforeseen Indian Life Event</span>
+            </div>
+            <h2 id="emergency-event-title" class="font-display font-extrabold text-2xl lg:text-3xl text-white mb-2">
+              Emergency: Smartphone Screen Shattered!
+            </h2>
+            <p id="emergency-event-desc" class="text-sm text-white/90 font-semibold leading-relaxed">
+              You accidentally dropped your phone while catching an auto to coaching classes. Replacement display cost:
+              ₹2,500.
+            </p>
+          </div>
+
+          <!-- Financial Snapshot Before Decision in Rupees -->
+          <div class="bg-white border-2 border-red-200 rounded-3xl p-5 shadow-sm">
+            <span class="text-[11px] font-black text-red-500 uppercase tracking-wider block mb-3">Current Vitals &
+              Safety Net</span>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="bg-red-50/60 rounded-2xl p-3 border border-red-100">
+                <span class="text-xs font-bold text-forest/70 block">UPI Bank Savings</span>
+                <span id="emg-stat-cash" class="text-lg font-black text-forest">₹4,500</span>
+              </div>
+              <div class="bg-red-50/60 rounded-2xl p-3 border border-red-100">
+                <span class="text-xs font-bold text-forest/70 block">Emergency Buffer</span>
+                <span id="emg-stat-fund" class="text-lg font-black text-forest">₹1,200</span>
+              </div>
+              <div class="bg-red-50/60 rounded-2xl p-3 border border-red-100">
+                <span class="text-xs font-bold text-forest/70 block">CIBIL Score</span>
+                <span id="emg-stat-credit" class="text-lg font-black text-blue-600">750</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Options -->
+          <div>
+            <h3 class="font-display font-extrabold text-lg text-forest mb-3">Choose Your Emergency Action Strategy</h3>
+            <div id="emergency-options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- AI Justification Input Area -->
+          <div id="emergency-justification-card"
+            class="bg-white border-2 border-mint/40 rounded-3xl p-6 shadow-game-card space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-display font-extrabold text-base text-forest flex items-center gap-2">
+                <i data-lucide="brain" class="w-5 h-5 text-sage"></i>
+                AI Reasoning Evaluation (Required for XP)
+              </h4>
+              <span class="text-xs font-bold text-mint bg-forest px-2.5 py-0.5 rounded-full">AI Evaluator Active</span>
+            </div>
+            <p class="text-xs text-forest/80 font-semibold">
+              Explain why you selected this action. Mention how you weigh immediate cash outflow vs long-term risk,
+              CIBIL score, or emergency reserves.
+            </p>
+            <textarea id="emergency-user-reasoning" rows="3"
+              placeholder="E.g., I chose to pay ₹2,500 from my emergency UPI savings instead of taking a high-interest loan or buying on costly credit card EMI..."
+              class="w-full border-2 border-mint/30 rounded-2xl p-4 text-xs font-semibold text-forest focus:border-lime focus:outline-none resize-none bg-cream/40"></textarea>
+
+            <div class="flex justify-end">
+              <button id="btn-submit-emergency" onclick="submitEmergencyAIJustification()"
+                class="py-3 px-8 rounded-2xl font-extrabold text-forest bg-gradient-to-r from-lime to-mint shadow-game hover:scale-102 transition-all text-xs flex items-center gap-2">
+                <span>Submit to FinFox Coach for Grading</span>
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- AI Feedback & Grading Modal Output -->
+          <div id="emergency-ai-result"
+            class="hidden bg-white border-2 border-lime rounded-3xl p-6 shadow-game-card space-y-4 animate-popIn">
+            <div class="flex items-start gap-4">
+              <div
+                class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-forest to-sage flex items-center justify-center text-3xl shrink-0 shadow-md">
+                🦊
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-black text-sage uppercase tracking-wider">AI Evaluation Grade</span>
+                  <span id="emg-ai-score" class="text-xl font-extrabold text-lime bg-forest px-3 py-0.5 rounded-full">94
+                    / 100</span>
+                </div>
+                <p id="emg-ai-feedback-text" class="text-sm font-semibold text-forest leading-relaxed mb-3">
+                  Smart financial reasoning! Using dedicated savings avoids debt traps.
+                </p>
+                <div class="flex items-center gap-4 bg-lime/10 p-3 rounded-2xl border border-lime/30">
+                  <span class="text-xs font-bold text-forest">Awarded XP:</span>
+                  <span id="emg-ai-xp-awarded" class="text-base font-black text-forest">+95 ⭐ XP</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button onclick="dismissEmergencyAndReturn()"
+                class="py-3 px-8 rounded-2xl font-extrabold text-white bg-forest hover:bg-sage transition-all text-xs">
+                Return to Life Journey →
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- VIEW 4: INTERACTIVE MINI-GAMES VIEW -->
+      <div id="view-minigames" class="hidden flex-1 flex flex-col bg-cream p-6 overflow-y-auto custom-scrollbar">
+        <div class="max-w-4xl mx-auto w-full space-y-6">
+          <div>
+            <h2 class="font-display font-extrabold text-2xl text-forest mb-1">Indian Educational Mini-Games Studio</h2>
+            <p class="text-xs text-sage font-semibold">Play 2-minute interactive challenges to earn bonus coins and
+              reinforce key concepts!</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Game 1: Needs vs Wants -->
+            <div
+              class="bg-white border-2 border-mint/30 rounded-3xl p-5 shadow-game-card hover:border-lime transition-all flex flex-col justify-between">
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-lime/30 flex items-center justify-center text-2xl mb-3">
+                  🎯
+                </div>
+                <h3 class="font-display font-extrabold text-base text-forest mb-1">Needs vs Wants Sorting</h3>
+                <p class="text-xs text-forest/70 font-semibold leading-relaxed mb-4">
+                  Sort items like Chai & Samosa vs Designer Sneakers or OTT Subscriptions!
+                </p>
+              </div>
+              <button onclick="launchMiniGame('needs-wants')"
+                class="w-full py-2.5 rounded-2xl font-black text-xs text-forest bg-lime hover:bg-lime/80 shadow-game-sm">
+                Play Now (1 Min) 🚀
+              </button>
+            </div>
+
+            <!-- Game 2: Spot the Scam -->
+            <div
+              class="bg-white border-2 border-mint/30 rounded-3xl p-5 shadow-game-card hover:border-lime transition-all flex flex-col justify-between">
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-orange-100 flex items-center justify-center text-2xl mb-3">
+                  🔍
+                </div>
+                <h3 class="font-display font-extrabold text-base text-forest mb-1">Spot the UPI Fraud Scam</h3>
+                <p class="text-xs text-forest/70 font-semibold leading-relaxed mb-4">
+                  Evaluate fake QR code payments, OTP fraud SMS, and bogus cashback links!
+                </p>
+              </div>
+              <button onclick="launchMiniGame('spot-scam')"
+                class="w-full py-2.5 rounded-2xl font-black text-xs text-forest bg-lime hover:bg-lime/80 shadow-game-sm">
+                Play Now (1.5 Min) 🚀
+              </button>
+            </div>
+
+            <!-- Game 3: 50/30/20 Budget Allocator -->
+            <div
+              class="bg-white border-2 border-mint/30 rounded-3xl p-5 shadow-game-card hover:border-lime transition-all flex flex-col justify-between">
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center text-2xl mb-3">
+                  🧩
+                </div>
+                <h3 class="font-display font-extrabold text-base text-forest mb-1">Budget Allocation Challenge</h3>
+                <p class="text-xs text-forest/70 font-semibold leading-relaxed mb-4">
+                  Balance ₹20,000 monthly income into Needs (50%), Wants (30%), and SIP Savings (20%).
+                </p>
+              </div>
+              <button onclick="launchMiniGame('budget-allocator')"
+                class="w-full py-2.5 rounded-2xl font-black text-xs text-forest bg-lime hover:bg-lime/80 shadow-game-sm">
+                Play Now (2 Min) 🚀
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Mini-Game Canvas Playground -->
+          <div id="minigame-playground"
+            class="hidden bg-white border-2 border-forest/20 rounded-3xl p-6 shadow-game-card relative">
+            <button onclick="closeMiniGamePlayground()"
+              class="absolute right-4 top-4 text-xs font-black bg-forest/10 hover:bg-forest/20 text-forest px-3 py-1.5 rounded-full">
+              Close Game ✕
+            </button>
+            <div id="minigame-content">
+              <!-- Dynamically populated mini game -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- VIEW 5: SKILL TREE PROGRESSION VIEW -->
+      <div id="view-skilltree" class="hidden flex-1 flex flex-col bg-cream p-6 overflow-y-auto custom-scrollbar">
+        <div class="max-w-4xl mx-auto w-full space-y-6">
+          <div>
+            <h2 class="font-display font-extrabold text-2xl text-forest mb-1">Financial Competency Skill Tree 🇮🇳</h2>
+            <p class="text-xs text-sage font-semibold">Master core Indian financial capabilities (UPI, CIBIL, Mutual
+              Funds SIP, Term Insurance) to unlock adult life stages.</p>
+          </div>
+
+          <!-- Skill Tree Graph Nodes -->
+          <div class="bg-white border-2 border-mint/30 rounded-3xl p-8 shadow-game-card relative overflow-hidden">
+            <div class="flex flex-col items-center space-y-8 relative z-10" id="skill-tree-nodes">
+              <!-- Skill Nodes generated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <div id="mobile-bottom-nav" class="mobile-bottom-nav col-span-full bg-forest text-white border-t border-white/10 px-4 py-2 flex items-center justify-around z-30 shrink-0">
+      <button onclick="switchView('timeline')" class="flex flex-col items-center gap-0.5 text-mint font-extrabold text-[10px]">
+        <i data-lucide="map" class="w-5 h-5"></i>
+        <span>Journey</span>
+      </button>
+      <button onclick="switchView('minigames')" class="flex flex-col items-center gap-0.5 text-white/70 hover:text-white font-extrabold text-[10px]">
+        <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+        <span>Games</span>
+      </button>
+      <button onclick="switchView('skilltree')" class="flex flex-col items-center gap-0.5 text-white/70 hover:text-white font-extrabold text-[10px]">
+        <i data-lucide="git-branch" class="w-5 h-5"></i>
+        <span>Skills</span>
+      </button>
+      <button onclick="openFinFoxModal()" class="flex flex-col items-center gap-0.5 text-lime font-extrabold text-[10px]">
+        <span class="text-base">🦊</span>
+        <span>FinFox</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- FLOATING FINFOX MASCOT BUTTON -->
+  <div id="floating-finfox-btn" class="floating-finfox-btn" onclick="toggleFinFoxModal()">
+    <div class="relative">
+      <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-lime to-mint p-1 shadow-2xl border-2 border-forest flex items-center justify-center animate-wiggle">
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+          <path d="M 70 70 Q 90 60 80 40 Q 65 50 60 65 Z" fill="#FF7D54" />
+          <ellipse cx="50" cy="70" rx="22" ry="20" fill="#FF7D54" />
+          <ellipse cx="50" cy="71" rx="14" ry="12" fill="#FFFFFF" />
+          <polygon points="25,35 75,35 50,70" fill="#FF7D54" />
+          <polygon points="28,15 38,35 22,35" fill="#FF7D54" />
+          <polygon points="72,15 62,35 78,35" fill="#FF7D54" />
+          <polygon points="30,37 70,37 50,62" fill="#FFFFFF" />
+          <circle cx="40" cy="42" r="3.5" fill="#073835" />
+          <circle cx="60" cy="42" r="3.5" fill="#073835" />
+          <polygon points="47,54 53,54 50,58" fill="#073835" />
+        </svg>
+      </div>
+      <!-- Notification Dot -->
+      <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center border border-white">!</span>
+    </div>
+  </div>
+
+  <!-- FINFOX AI COACH SLIDE-OVER MODAL -->
+  <div id="finfox-modal-backdrop" class="finfox-modal-backdrop">
+    <div class="finfox-modal-drawer">
+      <!-- Header -->
+      <div class="bg-forest text-white px-5 py-4 flex items-center justify-between border-b border-white/10 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-lime to-mint flex items-center justify-center text-xl shadow-sm text-forest font-bold">
+            🦊
+          </div>
+          <div>
+            <h3 class="font-display font-extrabold text-base leading-tight">FinFox AI Coach</h3>
+            <span class="text-[10px] text-mint font-semibold">Experiential Financial Intelligence</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="clearChatHistory()" title="Clear Chat" class="text-white/60 hover:text-white p-1 rounded-lg">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+          <button onclick="closeFinFoxModal()" class="text-white/80 hover:text-white p-1 text-base font-black">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Suggestion Chips -->
+      <div class="p-2.5 bg-cream border-b border-forest/10 flex gap-1.5 overflow-x-auto custom-scrollbar shrink-0 text-[11px]">
+        <button onclick="quickSendChat('What is Opportunity Cost?')" class="bg-white hover:bg-lime/20 border border-forest/10 text-forest px-2.5 py-1 rounded-full font-bold whitespace-nowrap">
+          💡 Opportunity Cost?
+        </button>
+        <button onclick="quickSendChat('How to build an Emergency Fund?')" class="bg-white hover:bg-lime/20 border border-forest/10 text-forest px-2.5 py-1 rounded-full font-bold whitespace-nowrap">
+          🛡️ Emergency Fund
+        </button>
+        <button onclick="quickSendChat('What is CIBIL score?')" class="bg-white hover:bg-lime/20 border border-forest/10 text-forest px-2.5 py-1 rounded-full font-bold whitespace-nowrap">
+          💳 CIBIL Score 101
+        </button>
+      </div>
+
+      <!-- Chat Thread -->
+      <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-cream/30 custom-scrollbar">
+        <div class="flex items-start gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-forest flex items-center justify-center text-sm shrink-0 shadow-sm text-white">
+            🦊
+          </div>
+          <div class="bg-white border border-mint/30 rounded-2xl rounded-tl-xs p-3 text-xs text-forest shadow-sm max-w-[88%] font-semibold leading-relaxed">
+            <span class="text-[10px] font-black text-sage block mb-1">FinFox AI Coach 🦊✨</span>
+            Namaste! Ask me anything about your current financial decisions, pocket money budgeting, emergency funds, or CIBIL scores!
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Input -->
+      <div class="p-3 border-t border-forest/10 bg-white shrink-0 space-y-2">
+        <div class="flex items-center gap-2">
+          <input id="ai-chat-input" type="text" placeholder="Ask FinFox a question..."
+            class="flex-1 text-xs px-3.5 py-2.5 rounded-2xl border-2 border-mint/30 focus:border-lime focus:outline-none font-semibold text-forest placeholder:text-forest/40 bg-cream/30"
+            onkeydown="if(event.key==='Enter') sendAIChatMessage()" />
+          <button onclick="sendAIChatMessage()"
+            class="bg-forest hover:bg-sage text-white font-extrabold px-3.5 py-2.5 rounded-2xl transition-all text-xs flex items-center justify-center shadow-game-sm">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- END-OF-STAGE SUMMARY MODAL -->
+  <div id="end-stage-modal" class="hidden fixed inset-0 z-50 bg-forestDark/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-white rounded-3xl p-6 shadow-2xl border-4 border-lime space-y-5 animate-popIn text-forest">
+      <div class="text-center space-y-1">
+        <span class="text-4xl block animate-bounce">🎓</span>
+        <h2 id="summary-stage-title" class="font-display font-extrabold text-2xl text-forest">GRADE 8 COMPLETE</h2>
+        <span id="summary-personality-badge" class="inline-block text-xs font-black uppercase bg-lime text-forest px-3.5 py-1 rounded-full shadow-sm">
+          BALANCED SPENDER
+        </span>
+      </div>
+
+      <!-- Stats Summary Grid -->
+      <div class="bg-creamDark rounded-2xl p-4 grid grid-cols-2 gap-3 text-center border border-forest/10">
+        <div>
+          <span class="text-[10px] font-bold text-sage uppercase block">Money Saved</span>
+          <span id="summary-stat-saved" class="text-base font-black text-forest">₹2,450</span>
+        </div>
+        <div>
+          <span class="text-[10px] font-bold text-sage uppercase block">Joy Level</span>
+          <span id="summary-stat-happiness" class="text-base font-black text-yellow-600">87%</span>
+        </div>
+        <div>
+          <span class="text-[10px] font-bold text-sage uppercase block">FinIQ Score</span>
+          <span id="summary-stat-iq" class="text-base font-black text-mint">72</span>
+        </div>
+        <div>
+          <span class="text-[10px] font-bold text-sage uppercase block">Discipline</span>
+          <span id="summary-stat-discipline" class="text-base font-black text-forest">81%</span>
+        </div>
+      </div>
+
+      <!-- Unlocked Concepts & Feedback -->
+      <div class="space-y-2 text-xs font-semibold">
+        <h4 class="font-black text-forest uppercase tracking-wider text-[11px]">Concepts Mastered</h4>
+        <div id="summary-concepts-list" class="space-y-1 text-sage">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="bg-lime/15 p-3 rounded-2xl border border-lime/40 space-y-1 text-[11px]">
+          <p class="text-forest"><strong class="font-black">💪 Biggest Strength:</strong> <span id="summary-strength-text">Keeping a buffer for unexpected school fees</span></p>
+          <p class="text-forest"><strong class="font-black">🎯 To Improve:</strong> <span id="summary-improve-text">Resisting impulse cafe visits on allowance day</span></p>
+        </div>
+      </div>
+
+      <button onclick="closeStageSummaryAndAdvance()" class="w-full py-3.5 rounded-2xl font-black text-white bg-gradient-to-r from-forest to-sage hover:scale-102 transition-all shadow-game flex items-center justify-center gap-2 text-sm">
+        <span>Unlock Next Life Stage 🚀</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- LOCKED STAGE TOAST NOTIFICATION CONTAINER -->
+  <div id="locked-toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-forestDark text-white border-2 border-lime px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-black toast-locked-popup">
+    <span class="text-xl">🔒</span>
+    <div>
+      <span class="text-lime block uppercase tracking-wider text-[10px]">Level Locked</span>
+      <span id="locked-toast-msg">Complete the previous stage to unlock this stage!</span>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

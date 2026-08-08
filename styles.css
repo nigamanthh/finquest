@@ -1,0 +1,292 @@
+/* Custom scrollbars for desktop landscape layout */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(7, 56, 53, 0.04);
+  border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(27, 94, 85, 0.25);
+  border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(27, 94, 85, 0.45);
+}
+
+/* Smooth transitions */
+* {
+  transition-property: color, background-color, border-color, transform, opacity, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Choice card animation */
+.choice-card-item {
+  transform: translateY(0);
+}
+.choice-card-item:hover {
+  transform: translateY(-4px);
+}
+
+/* Keyframe Animations */
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-popIn {
+  animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Mascot Cutout & Floating Game Shadows */
+.mascot-cutout {
+  filter: drop-shadow(0 14px 25px rgba(7, 56, 53, 0.3));
+}
+
+.mascot-badge-glow {
+  box-shadow: 0 0 20px rgba(198, 231, 114, 0.5), 0 4px 10px rgba(7, 56, 53, 0.2);
+}
+
+
+
+/* ==================== WINDING MAP ROADMAP STYLES ==================== */
+.map-canvas-container {
+  position: relative;
+  width: 100%;
+  min-height: 1250px;
+  background: radial-gradient(circle at 50% 20%, #FDFCF0 0%, #F4F2E3 100%);
+}
+
+.map-svg-path {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.map-node-wrapper {
+  position: absolute;
+  z-index: 10;
+  transform: translate(-50%, -50%);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.map-node-wrapper:hover {
+  transform: translate(-50%, -55%) scale(1.08);
+}
+
+.map-node-btn {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 10px 20px rgba(7, 56, 53, 0.15);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+/* Node Completed */
+.map-node-btn.completed {
+  background: linear-gradient(135deg, #1B5E55 0%, #073835 100%);
+  border: 4 border #66D47E;
+  color: white;
+}
+
+.map-node-btn.completed::after {
+  content: "✓";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 26px;
+  height: 26px;
+  background: #66D47E;
+  color: #073835;
+  font-weight: 900;
+  font-size: 14px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid white;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+/* Node Active (Current Level) */
+.map-node-btn.active {
+  background: linear-gradient(135deg, #C6E772 0%, #66D47E 100%);
+  border: 5px solid #FAFFA3;
+  color: #073835;
+  box-shadow: 0 0 0 10px rgba(198, 231, 114, 0.35), 0 12px 25px rgba(7, 56, 53, 0.25);
+  animation: nodePulse 2s infinite;
+}
+
+@keyframes nodePulse {
+  0% { box-shadow: 0 0 0 0 rgba(198, 231, 114, 0.6), 0 12px 25px rgba(7, 56, 53, 0.25); }
+  70% { box-shadow: 0 0 0 18px rgba(198, 231, 114, 0), 0 12px 25px rgba(7, 56, 53, 0.25); }
+  100% { box-shadow: 0 0 0 0 rgba(198, 231, 114, 0), 0 12px 25px rgba(7, 56, 53, 0.25); }
+}
+
+/* Node Locked */
+.map-node-btn.locked {
+  background: #E2E0D2;
+  border: 4px solid #C8C5B2;
+  color: #8C8875;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.map-node-btn.locked::after {
+  content: "🔒";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 24px;
+  height: 24px;
+  background: #8C8875;
+  color: white;
+  font-size: 11px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid white;
+}
+
+/* Stage Card Info Tooltip on Map */
+.map-node-info {
+  position: absolute;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.map-node-info.pos-right {
+  left: 95px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.map-node-info.pos-left {
+  right: 95px;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: right;
+}
+
+/* Toast Animation */
+.toast-locked-popup {
+  animation: slideUpFade 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes slideUpFade {
+  0% { opacity: 0; transform: translate(-50%, 20px); }
+  100% { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ==================== FLOATING FINFOX MASCOT & AI COACH MODAL ==================== */
+.floating-finfox-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 60;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.floating-finfox-btn:hover {
+  transform: scale(1.08) translateY(-4px);
+}
+.floating-finfox-btn:active {
+  transform: scale(0.95);
+}
+
+.finfox-speech-bubble-pop {
+  position: absolute;
+  bottom: 72px;
+  right: 0;
+  width: 240px;
+  background: white;
+  border: 2px solid #66D47E;
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: 0 10px 25px rgba(7, 56, 53, 0.18);
+  animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.finfox-speech-bubble-pop::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  right: 24px;
+  border-width: 10px 10px 0;
+  border-style: solid;
+  border-color: white transparent;
+  display: block;
+  width: 0;
+}
+
+/* AI Coach Drawer Modal */
+.finfox-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(4, 34, 32, 0.65);
+  backdrop-filter: blur(8px);
+  z-index: 70;
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.finfox-modal-backdrop.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.finfox-modal-drawer {
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.25);
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.finfox-modal-backdrop.active .finfox-modal-drawer {
+  transform: translateX(0);
+}
+
+/* ==================== MOBILE BOTTOM NAVIGATION BAR ==================== */
+.mobile-bottom-nav {
+  display: none;
+}
+@media (max-width: 1024px) {
+  .mobile-bottom-nav {
+    display: flex;
+  }
+}
+
+
+/* ==================== WHAT-IF & BOSS EVENT STYLES ==================== */
+.timeline-delta-badge {
+  background: linear-gradient(135deg, #FF7D54 0%, #E65100 100%);
+  color: white;
+}
+
+.boss-event-glow {
+  box-shadow: 0 0 30px rgba(239, 68, 68, 0.4), 0 12px 30px rgba(7, 56, 53, 0.2);
+  animation: pulseGlow 1.8s infinite;
+}
